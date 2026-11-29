@@ -31,7 +31,8 @@ jobs:
           git diff --exit-code src/thdocs/static/
 
   browser-tests:
-    runs-on: ubuntu-latest
+    # Playwright 1.59 can't install Chromium on ubuntu-latest (26.04) yet.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
 
