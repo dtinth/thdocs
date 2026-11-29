@@ -7,6 +7,13 @@ on:
         description: Deploy the built docs artifact via deployer-docs
         type: boolean
         default: false
+      preview:
+        description: >-
+          On pull requests from branches in the same repo, deploy a preview to
+          https://docs-preview.dt.in.th/<repo>/pr-<N>/ and post the link as a
+          PR comment. Callers need `pull-requests: write` and `id-token: write`.
+        type: boolean
+        default: false
 
 jobs:
   publish:
@@ -29,3 +36,35 @@ jobs:
         uses: dtinth/deployer-docs@main
         with:
           artifact-name: docs
+
+      - name: Deploy preview
+        id: preview
+        if: >-
+          inputs.preview &&
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        uses: dtinth/deployer-docs@main
+        with:
+          artifact-name: docs
+          preview-pr: ${{ github.event.pull_request.number }}
+
+      - name: Comment preview link
+        if: steps.preview.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          URL: https://docs-preview.dt.in.th/${{ github.event.repository.name }}/pr-${{ github.event.pull_request.number }}/
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          marker='<!-- thdocs-preview -->'
+          deploys='https://github.com/dtinth/deployer-docs/actions/workflows/deploy.yml'
+          body="$(printf '%s\n📖 **Docs preview:** %s\n\nBuilt from %s. The deploy runs in [dtinth/deployer-docs](%s), so the page updates about a minute after this comment.' \
+            "$marker" "$URL" "$SHA" "$deploys")"
+          id="$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+            --jq ".[] | select(.user.type == \"Bot\" and (.body | startswith(\"$marker\"))) | .id" | head -n 1)"
+          if [ -n "$id" ]; then
+            gh api "repos/$REPO/issues/comments/$id" -X PATCH -f body="$body" > /dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -f body="$body" > /dev/null
+          fi
