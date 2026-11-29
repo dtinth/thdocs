@@ -406,6 +406,15 @@ main.prose {
   color: #8b8685;
 }
 
+/* Sphinx wraps cell text in <p>; drop its outer margins so rows stay compact. */
+.prose :is(td, th) > p:first-child {
+  margin-top: 0;
+}
+
+.prose :is(td, th) > p:last-child {
+  margin-bottom: 0;
+}
+
 .prose figure {
   text-align: center;
 }

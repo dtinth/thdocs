@@ -501,3 +501,42 @@ async def test_scrollspy_marks_active_toc_link(built_project: Path):
 
         await page.close()
         await browser.close()
+
+
+@pytest.mark.asyncio
+async def test_table_cell_paragraphs_have_no_outer_margin(tmp_path: Path, monkeypatch):
+    """Sphinx wraps each table cell's text in <p>; that paragraph's margins
+    must not pad the cell, or long tables become very tall."""
+    _write_project(
+        tmp_path,
+        title="Tables",
+        pages={
+            "index.md": (
+                "# Tables\n\n"
+                "| Expansion | Name |\n"
+                "| --- | --- |\n"
+                "| `git status` | `gst` |\n"
+                "| `git add` | `ga` |\n"
+            )
+        },
+    )
+    monkeypatch.chdir(tmp_path)
+    assert main(["build"]) == 0
+    html = tmp_path / "_build" / "html" / "index.html"
+
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(headless=True)
+        page = await browser.new_page()
+        await page.goto(f"file://{html.absolute()}", wait_until="domcontentloaded")
+
+        margins = await page.eval_on_selector_all(
+            "main td > p, main th > p",
+            """els => els.map(el => {
+                const s = getComputedStyle(el)
+                return [s.marginTop, s.marginBottom]
+            })""",
+        )
+        await browser.close()
+
+    assert margins, "expected table cells to contain <p> elements"
+    assert all(m == ["0px", "0px"] for m in margins), margins
