@@ -718,3 +718,52 @@ def test_pdf_internal_links_show_page_refs(tmp_path: Path, monkeypatch) -> None:
     tex = (tmp_path / "_build" / "pdf" / "latex" / "index.tex").read_text(encoding="utf-8")
     # latex_show_pagerefs=True adds \autopageref* after internal cross-references.
     assert "\\autopageref" in tex
+
+
+def test_pdf_handles_remote_images_without_extension(tmp_path: Path, monkeypatch) -> None:
+    """Remote images whose URL has no file extension (e.g. GitHub user-attachments)
+    or a format LaTeX can't embed (GIF) still build into the PDF."""
+    import functools
+    import http.server
+    import io
+    import threading
+
+    from PIL import Image
+
+    def _image_bytes(fmt: str) -> bytes:
+        buf = io.BytesIO()
+        Image.new("RGB", (4, 4), "red").save(buf, fmt)
+        return buf.getvalue()
+
+    served = tmp_path / "served"
+    served.mkdir()
+    (served / "png-asset").write_bytes(_image_bytes("PNG"))
+    (served / "gif-asset").write_bytes(_image_bytes("GIF"))
+
+    handler = functools.partial(
+        http.server.SimpleHTTPRequestHandler, directory=str(served)
+    )
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+
+    try:
+        _write_project(
+            tmp_path,
+            title="Site",
+            pages={
+                "index.md": (
+                    "# Hello\n\n"
+                    f"![png]({base}/png-asset)\n\n"
+                    f"![gif]({base}/gif-asset)\n"
+                )
+            },
+        )
+        monkeypatch.chdir(tmp_path)
+        assert main(["build", "--pdf"]) == 0
+    finally:
+        server.shutdown()
+
+    tex = (tmp_path / "_build" / "pdf" / "latex" / "index.tex").read_text(encoding="utf-8")
+    assert ".bin" not in tex
+    assert ".gif" not in tex

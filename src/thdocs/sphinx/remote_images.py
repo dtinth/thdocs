@@ -25,40 +25,50 @@ def _download(url: str, dest: Path) -> None:
         dest.write_bytes(response.read())
 
 
-def _convert_webp(src: Path, dest: Path) -> None:
-    with Image.open(src) as im:
-        # Convert to RGB if necessary (e.g., RGBA WebP)
-        if im.mode in ("RGBA", "P"):
-            im = im.convert("RGB")
-        im.save(dest, "PNG")
-
-
-def _is_webp(path: Path) -> bool:
-    ext = path.suffix.lower()
-    if ext == ".webp":
-        return True
-    # Check file magic bytes (RIFF....WEBP)
-    header = path.read_bytes()[:12]
-    return len(header) >= 12 and header[:4] == b"RIFF" and header[8:12] == b"WEBP"
+# Raster formats LaTeX (xelatex) can embed directly, keyed by PIL format name.
+_LATEX_RASTER_EXT = {"PNG": ".png", "JPEG": ".jpg"}
 
 
 def _ensure_local_image(uri: str, cache_dir: Path) -> str:
+    """Download a remote image and return a local path LaTeX can embed.
+
+    The file type is detected from the downloaded bytes, not the URL, so
+    extensionless URLs (e.g. GitHub user-attachments) work. Raster formats
+    LaTeX can't embed (WebP, GIF, ...) are converted to PNG.
+    """
     url_hash = hashlib.sha256(uri.encode()).hexdigest()[:16]
-    ext = Path(uri).suffix.split("?")[0].lower() or ".bin"
-    cached = cache_dir / f"{url_hash}{ext}"
+    raw = cache_dir / f"{url_hash}.download"
 
-    if not cached.exists():
+    if not raw.exists():
         logger.info("Downloading remote image: %s", uri)
-        _download(uri, cached)
+        _download(uri, raw)
 
-    if _is_webp(cached):
-        png_path = cached.with_suffix(".png")
-        if not png_path.exists():
-            logger.info("Converting WebP to PNG: %s", cached.name)
-            _convert_webp(cached, png_path)
-        return str(png_path)
+    if raw.read_bytes()[:5] == b"%PDF-":
+        return str(_copy_once(raw, raw.with_suffix(".pdf")))
 
-    return str(cached)
+    try:
+        with Image.open(raw) as im:
+            fmt = im.format
+            ext = _LATEX_RASTER_EXT.get(fmt or "")
+            if ext:
+                return str(_copy_once(raw, raw.with_suffix(ext)))
+            png_path = raw.with_suffix(".png")
+            if not png_path.exists():
+                logger.info("Converting %s image to PNG: %s", fmt, uri)
+                if im.mode not in ("RGB", "RGBA", "L", "LA"):
+                    im = im.convert("RGBA")
+                im.save(png_path, "PNG")
+            return str(png_path)
+    except Image.UnidentifiedImageError:
+        # Not a raster image PIL knows (e.g. SVG); fall back to the URL's extension.
+        ext = Path(uri.split("?")[0]).suffix.lower() or ".bin"
+        return str(_copy_once(raw, raw.with_suffix(ext)))
+
+
+def _copy_once(src: Path, dest: Path) -> Path:
+    if not dest.exists():
+        dest.write_bytes(src.read_bytes())
+    return dest
 
 
 def _process_doctree(app: Sphinx, doctree: nodes.document) -> None:
