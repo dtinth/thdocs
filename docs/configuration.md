@@ -60,6 +60,11 @@ version = "1.0.0"
 
     Each page gets a `docs-review:page` id (its document name, such as `guide/setup`), so comments follow a page between production and PR previews. Builds on GitHub Actions also record where they came from: `pr-<number>` and the PR's head commit for pull requests, `prod` and the pushed commit otherwise. The PDF never includes the widget.
 
+`[review].previews_only`
+:   Set to `true` to show the widget only on pull request previews (builds on GitHub Actions for a pull request), so the published site has no **💬 Review** button.
+
+    Optional. Defaults to `false`: every build gets the widget.
+
 `[review].api`, `[review].script`
 :   The docs-review API server and the URL of `review.js`.
 

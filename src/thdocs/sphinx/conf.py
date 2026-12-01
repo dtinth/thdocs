@@ -83,8 +83,12 @@ def _github_build() -> tuple[str, str]:
 
 
 _review = _cfg.get("review")
-if _review and not os.environ.get("THDOCS_PDF_BUILD"):
-    _review_context, _review_commit = _github_build()
+_review_context, _review_commit = _github_build()
+if (
+    _review
+    and not os.environ.get("THDOCS_PDF_BUILD")
+    and (not _review.get("previews_only") or _review_context.startswith("pr-"))
+):
     html_context["review"] = {
         "project": _review["project"],
         "api": _review.get("api", "https://docs-review.dt.in.th"),

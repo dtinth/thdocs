@@ -831,6 +831,26 @@ def test_review_context_is_prod_for_pushes(tmp_path: Path, monkeypatch) -> None:
     assert '<meta name="docs-review:commit" content="pushsha789">' in index
 
 
+def _previews_only_build(tmp_path: Path, monkeypatch, ref: str) -> str:
+    _review_env(monkeypatch, GITHUB_ACTIONS="true", GITHUB_REF=ref, GITHUB_SHA="sha123")
+    toml = '[review]\nproject = "p"\npreviews_only = true\n'
+    _write_project(tmp_path, title="Site", pages={"index.md": "# Welcome\n"}, extra_toml=toml)
+    monkeypatch.chdir(tmp_path)
+    assert main(["build"]) == 0
+    return (tmp_path / "_build" / "html" / "index.html").read_text(encoding="utf-8")
+
+
+def test_review_previews_only_adds_widget_to_pull_request_builds(tmp_path: Path, monkeypatch) -> None:
+    index = _previews_only_build(tmp_path, monkeypatch, "refs/pull/8/merge")
+    assert '<meta name="docs-review:context" content="pr-8">' in index
+    assert "review.js" in index
+
+
+def test_review_previews_only_leaves_production_alone(tmp_path: Path, monkeypatch) -> None:
+    index = _previews_only_build(tmp_path, monkeypatch, "refs/heads/main")
+    assert "docs-review" not in index
+
+
 def test_no_review_widget_without_config(tmp_path: Path, monkeypatch) -> None:
     _write_project(tmp_path, title="Site", pages={"index.md": "# Welcome\n"})
     monkeypatch.chdir(tmp_path)
