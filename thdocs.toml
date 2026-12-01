@@ -6,4 +6,3 @@ genindex = true
 
 [review]
 project = "thdocs"
-previews_only = true

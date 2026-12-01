@@ -87,7 +87,7 @@ _review_context, _review_commit = _github_build()
 if (
     _review
     and not os.environ.get("THDOCS_PDF_BUILD")
-    and (not _review.get("previews_only") or _review_context.startswith("pr-"))
+    and (not _review.get("previews_only", True) or _review_context.startswith("pr-"))
 ):
     html_context["review"] = {
         "project": _review["project"],
