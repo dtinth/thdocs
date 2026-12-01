@@ -540,3 +540,40 @@ async def test_table_cell_paragraphs_have_no_outer_margin(tmp_path: Path, monkey
 
     assert margins, "expected table cells to contain <p> elements"
     assert all(m == ["0px", "0px"] for m in margins), margins
+
+
+@pytest.mark.asyncio
+async def test_layout_makes_room_for_open_review_panel(built_project: Path):
+    """docs-review marks <html data-docs-review="open"> and sets
+    --docs-review-width; the page content and footer move out of its way and
+    the page outline, which sits where the panel goes, is hidden."""
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(headless=True)
+        page = await browser.new_page(viewport={"width": 1440, "height": 900})
+        await page.goto(f"file://{(built_project / 'cli.html').absolute()}", wait_until="domcontentloaded")
+
+        def layout():
+            return page.evaluate(
+                """() => ({
+                    content: getComputedStyle(document.querySelector('div.documentwrapper')).marginRight,
+                    footer: getComputedStyle(document.querySelector('.thdocs-footer')).marginRight,
+                    toc: getComputedStyle(document.querySelector('.thdocs-page-toc')).display,
+                })"""
+            )
+
+        closed = await layout()
+        await page.evaluate(
+            """() => {
+                document.documentElement.dataset.docsReview = 'open'
+                document.documentElement.style.setProperty('--docs-review-width', '360px')
+            }"""
+        )
+        opened = await layout()
+        await page.set_viewport_size({"width": 600, "height": 900})
+        phone = await layout()
+        await browser.close()
+
+    assert closed == {"content": "224px", "footer": "224px", "toc": "block"}
+    assert opened == {"content": "360px", "footer": "360px", "toc": "none"}
+    # On phones the panel is a bottom sheet, so nothing moves.
+    assert phone["content"] == "0px"

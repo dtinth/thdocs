@@ -22,6 +22,16 @@
   <script src="{{ pathto('_static/toctree.js', 1) }}"></script>
   <script src="{{ pathto('_static/searchtools.js', 1) }}"></script>
   <script src="{{ pathto('_static/language_data.js', 1) }}"></script>
+  {%- if review %}
+  <meta name="docs-review:page" content="{{ pagename|e }}">
+    {%- if review.context %}
+  <meta name="docs-review:context" content="{{ review.context|e }}">
+    {%- endif %}
+    {%- if review.commit %}
+  <meta name="docs-review:commit" content="{{ review.commit|e }}">
+    {%- endif %}
+  <script async src="{{ review.script|e }}" data-project="{{ review.project|e }}" data-api="{{ review.api|e }}" data-color-scheme="dark"></script>
+  {%- endif %}
 {%- endblock %}
 {%- block header %}
 <header class="thdocs-header">
