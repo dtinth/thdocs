@@ -118,6 +118,19 @@ html div.sphinxsidebar {
   }
 }
 
+/* docs-review panel (https://github.com/dtinth/docs-review): when open, it
+   takes the right edge, where the page outline usually sits. On phones it is
+   a bottom sheet and nothing moves. */
+@media (min-width: 769px) {
+  html[data-docs-review="open"] div.documentwrapper,
+  html[data-docs-review="open"] .thdocs-footer {
+    margin-right: var(--docs-review-width);
+  }
+  html[data-docs-review="open"] .thdocs-page-toc {
+    display: none;
+  }
+}
+
 .thdocs-page-toc-title {
   text-transform: uppercase;
   letter-spacing: 0.05em;

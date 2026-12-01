@@ -11,6 +11,7 @@ def _write_project(
     genindex: bool | None = None,
     author: str | None = None,
     version: str | None = None,
+    extra_toml: str = "",
 ) -> None:
     lines = ["[site]", f'title = "{title}"']
     if author is not None:
@@ -19,7 +20,7 @@ def _write_project(
         lines.append(f'version = "{version}"')
     if genindex is not None:
         lines.append(f"genindex = {str(genindex).lower()}")
-    (root / "thdocs.toml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (root / "thdocs.toml").write_text("\n".join(lines) + "\n" + extra_toml, encoding="utf-8")
     docs_dir = root / "docs"
     docs_dir.mkdir()
     for name, body in pages.items():
@@ -767,3 +768,72 @@ def test_pdf_handles_remote_images_without_extension(tmp_path: Path, monkeypatch
     tex = (tmp_path / "_build" / "pdf" / "latex" / "index.tex").read_text(encoding="utf-8")
     assert ".bin" not in tex
     assert ".gif" not in tex
+
+
+def _review_env(monkeypatch, **env: str) -> None:
+    # THDOCS_PDF_BUILD is left set in-process by earlier --with-pdf builds.
+    for name in ("GITHUB_ACTIONS", "GITHUB_REF", "GITHUB_SHA", "GITHUB_EVENT_PATH", "THDOCS_PDF_BUILD"):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+
+
+def test_review_config_embeds_docs_review_widget(tmp_path: Path, monkeypatch) -> None:
+    _review_env(monkeypatch)
+    _write_project(
+        tmp_path,
+        title="Site",
+        pages={"index.md": "# Welcome\n\n```{toctree}\nintro\n```\n", "intro.md": "# Intro\n"},
+        extra_toml='[review]\nproject = "my-docs"\n',
+    )
+    monkeypatch.chdir(tmp_path)
+    assert main(["build"]) == 0
+
+    index = (tmp_path / "_build" / "html" / "index.html").read_text(encoding="utf-8")
+    assert '<meta name="docs-review:page" content="index">' in index
+    assert (
+        '<script async src="https://dtinth.github.io/docs-review/review.js" data-project="my-docs" '
+        'data-api="https://docs-review.dt.in.th" data-color-scheme="dark"></script>'
+    ) in index
+    # Outside CI there is no build context.
+    assert "docs-review:context" not in index
+    intro = (tmp_path / "_build" / "html" / "intro.html").read_text(encoding="utf-8")
+    assert '<meta name="docs-review:page" content="intro">' in intro
+
+
+def test_review_context_and_commit_come_from_github_actions(tmp_path: Path, monkeypatch) -> None:
+    event = tmp_path / "event.json"
+    event.write_text('{"pull_request": {"number": 8, "head": {"sha": "headsha123"}}}', encoding="utf-8")
+    _review_env(
+        monkeypatch,
+        GITHUB_ACTIONS="true",
+        GITHUB_REF="refs/pull/8/merge",
+        GITHUB_SHA="mergesha456",
+        GITHUB_EVENT_PATH=str(event),
+    )
+    project = tmp_path / "project"
+    project.mkdir()
+    _write_project(project, title="Site", pages={"index.md": "# Welcome\n"}, extra_toml='[review]\nproject = "p"\n')
+    monkeypatch.chdir(project)
+    assert main(["build"]) == 0
+    index = (project / "_build" / "html" / "index.html").read_text(encoding="utf-8")
+    assert '<meta name="docs-review:context" content="pr-8">' in index
+    assert '<meta name="docs-review:commit" content="headsha123">' in index
+
+
+def test_review_context_is_prod_for_pushes(tmp_path: Path, monkeypatch) -> None:
+    _review_env(monkeypatch, GITHUB_ACTIONS="true", GITHUB_REF="refs/heads/main", GITHUB_SHA="pushsha789")
+    _write_project(tmp_path, title="Site", pages={"index.md": "# Welcome\n"}, extra_toml='[review]\nproject = "p"\n')
+    monkeypatch.chdir(tmp_path)
+    assert main(["build"]) == 0
+    index = (tmp_path / "_build" / "html" / "index.html").read_text(encoding="utf-8")
+    assert '<meta name="docs-review:context" content="prod">' in index
+    assert '<meta name="docs-review:commit" content="pushsha789">' in index
+
+
+def test_no_review_widget_without_config(tmp_path: Path, monkeypatch) -> None:
+    _write_project(tmp_path, title="Site", pages={"index.md": "# Welcome\n"})
+    monkeypatch.chdir(tmp_path)
+    assert main(["build"]) == 0
+    index = (tmp_path / "_build" / "html" / "index.html").read_text(encoding="utf-8")
+    assert "docs-review" not in index

@@ -63,6 +63,36 @@ if _pdf_url:
 if _cfg["site"].get("genindex"):
     html_context["genindex"] = True
 
+
+# -- Review widget (https://github.com/dtinth/docs-review) -------------------
+
+
+def _github_build() -> tuple[str, str]:
+    """(context, commit) of a GitHub Actions build, e.g. ("pr-8", head sha)."""
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return "", ""
+    ref = os.environ.get("GITHUB_REF", "")
+    commit = os.environ.get("GITHUB_SHA", "")
+    if ref.startswith("refs/pull/"):
+        event_path = os.environ.get("GITHUB_EVENT_PATH")
+        if event_path and Path(event_path).exists():
+            pr = json.loads(Path(event_path).read_text(encoding="utf-8")).get("pull_request") or {}
+            commit = (pr.get("head") or {}).get("sha") or commit
+        return f"pr-{ref.split('/')[2]}", commit
+    return "prod", commit
+
+
+_review = _cfg.get("review")
+if _review and not os.environ.get("THDOCS_PDF_BUILD"):
+    _review_context, _review_commit = _github_build()
+    html_context["review"] = {
+        "project": _review["project"],
+        "api": _review.get("api", "https://docs-review.dt.in.th"),
+        "script": _review.get("script", "https://dtinth.github.io/docs-review/review.js"),
+        "context": _review_context,
+        "commit": _review_commit,
+    }
+
 # -- LaTeX / PDF output --------------------------------------------------
 
 latex_engine = "xelatex"
