@@ -772,7 +772,7 @@ def test_pdf_handles_remote_images_without_extension(tmp_path: Path, monkeypatch
 
 def _review_env(monkeypatch, **env: str) -> None:
     # THDOCS_PDF_BUILD is left set in-process by earlier --with-pdf builds.
-    for name in ("GITHUB_ACTIONS", "GITHUB_REF", "GITHUB_SHA", "GITHUB_EVENT_PATH", "THDOCS_PDF_BUILD"):
+    for name in ("GITHUB_ACTIONS", "GITHUB_REF", "GITHUB_SHA", "GITHUB_EVENT_PATH", "GITHUB_REPOSITORY", "THDOCS_PDF_BUILD"):
         monkeypatch.delenv(name, raising=False)
     for name, value in env.items():
         monkeypatch.setenv(name, value)
@@ -784,7 +784,7 @@ def test_review_config_embeds_docs_review_widget(tmp_path: Path, monkeypatch) ->
         tmp_path,
         title="Site",
         pages={"index.md": "# Welcome\n\n```{toctree}\nintro\n```\n", "intro.md": "# Intro\n"},
-        extra_toml='[review]\nproject = "my-docs"\n',
+        extra_toml='[review]\nproject = "my-docs"\npreviews_only = false\n',
     )
     monkeypatch.chdir(tmp_path)
     assert main(["build"]) == 0
@@ -823,7 +823,8 @@ def test_review_context_and_commit_come_from_github_actions(tmp_path: Path, monk
 
 def test_review_context_is_prod_for_pushes(tmp_path: Path, monkeypatch) -> None:
     _review_env(monkeypatch, GITHUB_ACTIONS="true", GITHUB_REF="refs/heads/main", GITHUB_SHA="pushsha789")
-    _write_project(tmp_path, title="Site", pages={"index.md": "# Welcome\n"}, extra_toml='[review]\nproject = "p"\n')
+    toml = '[review]\nproject = "p"\npreviews_only = false\n'
+    _write_project(tmp_path, title="Site", pages={"index.md": "# Welcome\n"}, extra_toml=toml)
     monkeypatch.chdir(tmp_path)
     assert main(["build"]) == 0
     index = (tmp_path / "_build" / "html" / "index.html").read_text(encoding="utf-8")
@@ -831,7 +832,46 @@ def test_review_context_is_prod_for_pushes(tmp_path: Path, monkeypatch) -> None:
     assert '<meta name="docs-review:commit" content="pushsha789">' in index
 
 
+def _default_review_build(tmp_path: Path, monkeypatch, ref: str) -> str:
+    _review_env(monkeypatch, GITHUB_ACTIONS="true", GITHUB_REF=ref, GITHUB_SHA="sha123")
+    toml = '[review]\nproject = "p"\n'
+    _write_project(tmp_path, title="Site", pages={"index.md": "# Welcome\n"}, extra_toml=toml)
+    monkeypatch.chdir(tmp_path)
+    assert main(["build"]) == 0
+    return (tmp_path / "_build" / "html" / "index.html").read_text(encoding="utf-8")
+
+
+def test_review_widget_is_on_pull_request_builds_by_default(tmp_path: Path, monkeypatch) -> None:
+    index = _default_review_build(tmp_path, monkeypatch, "refs/pull/8/merge")
+    assert '<meta name="docs-review:context" content="pr-8">' in index
+    assert "review.js" in index
+
+
+def test_review_widget_is_off_in_production_by_default(tmp_path: Path, monkeypatch) -> None:
+    index = _default_review_build(tmp_path, monkeypatch, "refs/heads/main")
+    assert "docs-review" not in index
+
+
+def test_review_widget_defaults_to_repository_on_pull_requests(tmp_path: Path, monkeypatch) -> None:
+    _review_env(monkeypatch, GITHUB_ACTIONS="true", GITHUB_REF="refs/pull/8/merge", GITHUB_REPOSITORY="acme/sdk")
+    _write_project(tmp_path, title="Site", pages={"index.md": "# Welcome\n"})
+    monkeypatch.chdir(tmp_path)
+    assert main(["build"]) == 0
+    index = (tmp_path / "_build" / "html" / "index.html").read_text(encoding="utf-8")
+    assert 'data-project="acme/sdk"' in index
+
+
+def test_review_enabled_false_turns_the_widget_off(tmp_path: Path, monkeypatch) -> None:
+    _review_env(monkeypatch, GITHUB_ACTIONS="true", GITHUB_REF="refs/pull/8/merge", GITHUB_REPOSITORY="acme/sdk")
+    _write_project(tmp_path, title="Site", pages={"index.md": "# Welcome\n"}, extra_toml="[review]\nenabled = false\n")
+    monkeypatch.chdir(tmp_path)
+    assert main(["build"]) == 0
+    index = (tmp_path / "_build" / "html" / "index.html").read_text(encoding="utf-8")
+    assert "docs-review" not in index
+
+
 def test_no_review_widget_without_config(tmp_path: Path, monkeypatch) -> None:
+    _review_env(monkeypatch)
     _write_project(tmp_path, title="Site", pages={"index.md": "# Welcome\n"})
     monkeypatch.chdir(tmp_path)
     assert main(["build"]) == 0
