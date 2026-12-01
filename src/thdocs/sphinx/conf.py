@@ -82,15 +82,18 @@ def _github_build() -> tuple[str, str]:
     return "prod", commit
 
 
-_review = _cfg.get("review")
+# On by default for PR previews, as project "owner/repo"; [review] adjusts it.
+_review = _cfg.get("review", {})
 _review_context, _review_commit = _github_build()
+_review_project = _review.get("project") or os.environ.get("GITHUB_REPOSITORY", "")
 if (
-    _review
+    _review_project
+    and _review.get("enabled", True)
     and not os.environ.get("THDOCS_PDF_BUILD")
     and (not _review.get("previews_only", True) or _review_context.startswith("pr-"))
 ):
     html_context["review"] = {
-        "project": _review["project"],
+        "project": _review_project,
         "api": _review.get("api", "https://docs-review.dt.in.th"),
         "script": _review.get("script", "https://dtinth.github.io/docs-review/review.js"),
         "context": _review_context,

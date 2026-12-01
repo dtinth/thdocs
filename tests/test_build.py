@@ -772,7 +772,7 @@ def test_pdf_handles_remote_images_without_extension(tmp_path: Path, monkeypatch
 
 def _review_env(monkeypatch, **env: str) -> None:
     # THDOCS_PDF_BUILD is left set in-process by earlier --with-pdf builds.
-    for name in ("GITHUB_ACTIONS", "GITHUB_REF", "GITHUB_SHA", "GITHUB_EVENT_PATH", "THDOCS_PDF_BUILD"):
+    for name in ("GITHUB_ACTIONS", "GITHUB_REF", "GITHUB_SHA", "GITHUB_EVENT_PATH", "GITHUB_REPOSITORY", "THDOCS_PDF_BUILD"):
         monkeypatch.delenv(name, raising=False)
     for name, value in env.items():
         monkeypatch.setenv(name, value)
@@ -852,7 +852,26 @@ def test_review_widget_is_off_in_production_by_default(tmp_path: Path, monkeypat
     assert "docs-review" not in index
 
 
+def test_review_widget_defaults_to_repository_on_pull_requests(tmp_path: Path, monkeypatch) -> None:
+    _review_env(monkeypatch, GITHUB_ACTIONS="true", GITHUB_REF="refs/pull/8/merge", GITHUB_REPOSITORY="acme/sdk")
+    _write_project(tmp_path, title="Site", pages={"index.md": "# Welcome\n"})
+    monkeypatch.chdir(tmp_path)
+    assert main(["build"]) == 0
+    index = (tmp_path / "_build" / "html" / "index.html").read_text(encoding="utf-8")
+    assert 'data-project="acme/sdk"' in index
+
+
+def test_review_enabled_false_turns_the_widget_off(tmp_path: Path, monkeypatch) -> None:
+    _review_env(monkeypatch, GITHUB_ACTIONS="true", GITHUB_REF="refs/pull/8/merge", GITHUB_REPOSITORY="acme/sdk")
+    _write_project(tmp_path, title="Site", pages={"index.md": "# Welcome\n"}, extra_toml="[review]\nenabled = false\n")
+    monkeypatch.chdir(tmp_path)
+    assert main(["build"]) == 0
+    index = (tmp_path / "_build" / "html" / "index.html").read_text(encoding="utf-8")
+    assert "docs-review" not in index
+
+
 def test_no_review_widget_without_config(tmp_path: Path, monkeypatch) -> None:
+    _review_env(monkeypatch)
     _write_project(tmp_path, title="Site", pages={"index.md": "# Welcome\n"})
     monkeypatch.chdir(tmp_path)
     assert main(["build"]) == 0
