@@ -120,6 +120,18 @@ This is a tip admonition. Use tips for shortcuts and good habits.
 {doc}`configuration` lists every setting in `thdocs.toml`.
 ```
 
+### Important
+
+```{important}
+This is an important admonition. Use it for things readers must not miss.
+```
+
+### Danger
+
+```{danger}
+This is a danger admonition. Use it when a step can lose data.
+```
+
 ### Custom title
 
 ```{admonition} Pro tip
@@ -204,7 +216,7 @@ This page demonstrates:
 - ✅ Blockquotes
 - ✅ Fenced code blocks with syntax highlighting
 - ✅ Tables with headers
-- ✅ MyST admonitions (note, warning, tip, see also, custom title, collapsible)
+- ✅ MyST admonitions (note, warning, tip, see also, important, danger, custom title, collapsible)
 - ✅ HTML `<kbd>` elements
 - ✅ HTML `<details><summary>` blocks
 - ✅ Images with captions (via `<figure>`)

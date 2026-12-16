@@ -418,6 +418,7 @@ main.prose {
 /* Admonitions (note, warning, tip, seealso, …) */
 .prose .admonition {
   --thdocs-admonition-color: #8b8685;
+  --thdocs-admonition-icon: "■";
   margin: 1.25rem 0;
   padding: 0.75rem 1rem;
   background: #2c2b2a;
@@ -430,29 +431,48 @@ main.prose {
 .prose .admonition.note,
 .prose .admonition.hint {
   --thdocs-admonition-color: #bbeeff;
+  --thdocs-admonition-icon: "※";
 }
 
-.prose .admonition.tip,
+.prose .admonition.tip {
+  --thdocs-admonition-color: #d7fc70;
+  --thdocs-admonition-icon: "◆";
+}
+
 .prose .admonition.seealso {
   --thdocs-admonition-color: #d7fc70;
+  --thdocs-admonition-icon: "→";
 }
 
 .prose .admonition.important,
-.prose .admonition.attention,
+.prose .admonition.attention {
+  --thdocs-admonition-color: #ffffbb;
+  --thdocs-admonition-icon: "！";
+}
+
 .prose .admonition.caution,
 .prose .admonition.warning {
   --thdocs-admonition-color: #ffffbb;
+  --thdocs-admonition-icon: "▲";
 }
 
 .prose .admonition.danger,
 .prose .admonition.error {
   --thdocs-admonition-color: #ffaaaa;
+  --thdocs-admonition-icon: "✕";
 }
 
 .prose .admonition > .admonition-title {
   margin: 0 0 0.5rem;
   font-weight: 700;
   color: var(--thdocs-admonition-color);
+}
+
+.prose .admonition > .admonition-title::before {
+  content: var(--thdocs-admonition-icon);
+  display: inline-block;
+  width: 1.25em;
+  font-weight: 400;
 }
 
 .prose .admonition > :not(.admonition-title) {
