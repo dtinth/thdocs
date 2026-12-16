@@ -149,6 +149,21 @@ The title of this admonition is set by hand.
 This admonition is hidden until the reader expands it.
 ```
 
+## Definition Lists
+
+This section demonstrates {index}`Definition Lists`.
+
+`[site].title`
+:   The project title. Used as the page `<title>` prefix and the site header.
+
+    **Required.** The build fails without it.
+
+`[site].author`
+:   The author or organization name, shown in the footer.
+
+Plain term
+:   A term without code formatting.
+
 ## Keyboard Input
 
 This section demonstrates {index}`Keyboard Input`.
@@ -216,6 +231,7 @@ This page demonstrates:
 - ✅ Blockquotes
 - ✅ Fenced code blocks with syntax highlighting
 - ✅ Tables with headers
+- ✅ Definition lists
 - ✅ MyST admonitions (note, warning, tip, see also, important, danger, custom title, collapsible)
 - ✅ HTML `<kbd>` elements
 - ✅ HTML `<details><summary>` blocks

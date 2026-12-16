@@ -198,7 +198,7 @@ main.prose {
 }
 
 .thdocs-breadcrumbs li:not(:last-child)::after {
-  content: "›";
+  content: "→";
   margin-left: 0.5em;
   opacity: 0.5;
 }
@@ -253,6 +253,14 @@ main.prose {
 .thdocs-next {
   text-align: right;
   margin-left: auto;
+}
+
+.thdocs-prev .thdocs-prev-next-label::before {
+  content: "← ";
+}
+
+.thdocs-next .thdocs-prev-next-label::after {
+  content: " →";
 }
 
 /* Mobile */
@@ -496,6 +504,32 @@ main.prose {
 .prose details.admonition > summary.admonition-title {
   padding: 0;
   cursor: pointer;
+}
+
+
+/* Definition lists: bold term, body indented under it (jisage). */
+.prose dl > dt {
+  margin-top: 1.25rem;
+  font-weight: 700;
+  color: var(--color-thdocs-text);
+}
+
+.prose dl > dt:first-child {
+  margin-top: 0;
+}
+
+.prose dl > dd {
+  margin-top: 0.25rem;
+  margin-left: 0;
+  padding-left: 1.5em;
+}
+
+.prose dl > dd > :first-child {
+  margin-top: 0;
+}
+
+.prose dl > dd > :last-child {
+  margin-bottom: 0;
 }
 
 .prose thead th {
