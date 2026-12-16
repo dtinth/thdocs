@@ -14,6 +14,13 @@ on:
           PR comment. Callers need `pull-requests: write` and `id-token: write`.
         type: boolean
         default: false
+      thdocs-ref:
+        description: >-
+          Build with thdocs at this git ref (built from the caller's checkout)
+          instead of the published ghcr.io/dtinth/thdocs:latest image. thdocs
+          uses this so a pull request's preview shows its own theme changes.
+        type: string
+        default: ''
 
 jobs:
   publish:
@@ -22,7 +29,31 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Build HTML and PDF
+        if: inputs.thdocs-ref == ''
         uses: dtinth/thdocs/.github/actions/build-docs@main
+
+      - name: Set up Docker Buildx
+        if: inputs.thdocs-ref != ''
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build thdocs image at ${{ inputs.thdocs-ref }}
+        if: inputs.thdocs-ref != ''
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: thdocs:local
+          cache-from: type=gha
+          build-args: |
+            THDOCS_REF=${{ inputs.thdocs-ref }}
+
+      - name: Build HTML and PDF with thdocs at ${{ inputs.thdocs-ref }}
+        if: inputs.thdocs-ref != ''
+        run: >-
+          docker run --rm
+          -v "$GITHUB_WORKSPACE:/github/workspace"
+          -w /github/workspace
+          thdocs:local build --with-pdf
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
