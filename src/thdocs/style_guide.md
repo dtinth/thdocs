@@ -6,7 +6,7 @@ This guide defines how to write documentation for thdocs projects. It is written
 
 - **One idea per page.** Pages are navigation targets. If a page covers too much, split it.
 - **Self-contained pages.** Any page might be the entry point (via search or index). It should make sense in isolation.
-- **Flat hierarchy.** Use `{toctree}` to group pages by topic. Prefer two levels of depth; nest deeper only when it truly helps.
+- **Flat hierarchy.** Use `{toctree}` to group pages by topic. Prefer two levels of depth; nest deeper only when it truly helps. See {ref}`structure-and-navigation`.
 
 ## Page Structure
 
@@ -26,22 +26,105 @@ Content here.
 More content.
 ```
 
-## Navigation
+(structure-and-navigation)=
+## Structure and Navigation
 
-Use `{toctree}` directives in section `index.md` files to define the page hierarchy. Keep `:maxdepth:` at `2`.
+`{toctree}` directives build the page tree. Where you put them decides how the sidebar, the PDF and the previous / next links look. Follow these rules so all three show the same tree.
+
+### How the Tree Works
+
+1. **Every file is a page.** The first heading is the page title.
+2. **A toctree links a parent page to its child pages.** Each page has one parent. All the links together make one tree, with `index.md` at the root.
+3. **Options change how a toctree prints, not the tree.** `:hidden:`, `:caption:` and `:maxdepth:` only change what shows on the page and in the sidebar.
+4. **Child pages attach under the heading that holds the toctree.** Put a toctree under `## Where to start`, and the child pages become sub-sections of "Where to start".
+    - **PDF:** The LaTeX builder puts each child page where its toctree is. A toctree under a `##` heading moves every child page down one level, for example to 3.1 instead of 3.
+    - **Printed toctree:** `:maxdepth:` counts page titles and headings the same. Child pages that sit under a heading can be cut off.
+    - ※ The thdocs Contents tab follows toctrees only, so it does not show this problem. Check the PDF.
+
+### Recommended Layout
+
+Use section pages to group pages, and put each toctree before the first `##` heading of its page.
+
+**Home page** (`index.md`)
+
+- A title, then one short paragraph that says what the project is.
+- A "where to start" list that you write by hand, with one sentence for each link.
+- One `:hidden:` toctree with no caption. It lists the sections in reading order.
+- No `##` headings. Move overview content to its own page, such as `about.md`, and list it first.
 
 ````markdown
-```{toctree}
-:caption: User Guide
-:maxdepth: 2
+# vxbeamer
 
-getting-started
-configuration
-cli
+vxbeamer turns speech into text on your own server.
+
+- [Using vxbeamer](use/index.md) shows how to record and read transcripts.
+- [Running a server](run/index.md) shows how to install and set it up.
+
+```{toctree}
+:hidden:
+
+about
+use/index
+run/index
 ```
 ````
 
-Do not create orphan pages. Every page must be reachable from a `{toctree}`.
+**Section page** (`use/index.md`)
+
+- A title and a short introduction.
+- A `:hidden:` toctree right after the introduction, before the first `##` heading.
+- If readers need a list of the pages, write it by hand, with one sentence for each page.
+
+````markdown
+# Using vxbeamer
+
+This section shows how to record speech and read the results.
+
+```{toctree}
+:hidden:
+
+web-app-settings
+transcripts
+```
+
+- [Web app settings](web-app-settings.md) explains each setting.
+- [Transcripts](transcripts.md) shows where your text goes.
+
+## Before You Start
+
+You need a running server. See {doc}`../run/index`.
+````
+
+**What you get**
+
+- **Sidebar:** two levels, pages only. About, Using vxbeamer → Web app settings, Running a server → …
+- **PDF:** chapters numbered like a book. 1 About, 2 Using vxbeamer, 2.1 Web app settings, …
+- **Previous / next:** the same order as the PDF.
+
+※ In the PDF, the `##` headings of a section page come after its child pages. In the example, "Before You Start" prints after "Transcripts". Keep section pages short. Move long content to a child page.
+
+### Group with Section Pages or Captions, Not Both
+
+A `:caption:` adds a group label to the sidebar. A section page is a group too. If you use both, the group shows two times: **Use** → **Using vxbeamer** → pages.
+
+- **Recommended:** section pages, no captions. A section page has a URL, an introduction and a chapter in the PDF.
+- **Captions:** the PDF does not show them. The first caption replaces the "Contents" title of the PDF.
+- A small site with only a few pages can use captions with no section pages. Do not mix the two.
+
+### Small Habits
+
+- **One toctree for each page.** If a page is in two toctrees, Sphinx picks one parent. The other entry is only a link.
+- **Pages left out on purpose:** add `orphan: true` front matter. Every other page must be in a toctree. If it is not, the build shows the warning "document isn't included in any toctree".
+
+    ```markdown
+    ---
+    orphan: true
+    ---
+
+    # Release Checklist
+    ```
+
+- **Printed toctrees:** keep `:maxdepth:` at `1` or `2`. Add `:titlesonly:` when only page titles should show, not their headings.
 
 ## Index Entries
 
@@ -164,7 +247,7 @@ Use the `{seealso}` directive for all related reading sections:
 
 ## Definition Lists
 
-Use definition lists for options, parameters, or term explanations. The `deflist` extension is enabled.
+Use definition lists for options, parameters, or term explanations: any list of names, each with its meaning, such as the values of a setting. The `deflist` extension is enabled.
 
 ```markdown
 term
