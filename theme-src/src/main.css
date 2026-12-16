@@ -402,7 +402,7 @@ main.prose {
   border-radius: 2px;
   background: repeating-linear-gradient(-45deg, #d7fc7012 0 6px, transparent 6px 12px);
   box-shadow: 2px 2px #00000040;
-  text-shadow: none;
+  text-shadow: 2px 2px #d7fc7026;
 }
 
 .prose h3 {
@@ -415,7 +415,7 @@ main.prose {
   padding: 0.15em 0.625rem;
   background: #febfea1f;
   border-radius: 999px;
-  text-shadow: none;
+  text-shadow: 2px 2px #00000040;
 }
 
 /* On phones the band runs to both screen edges, with no side borders.
