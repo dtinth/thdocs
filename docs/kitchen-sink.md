@@ -108,6 +108,35 @@ This section demonstrates a {index}`Warning` admonition.
 This is a warning admonition. Use warnings to highlight important cautions or gotchas.
 ```
 
+### Tip
+
+```{tip}
+This is a tip admonition. Use tips for shortcuts and good habits.
+```
+
+### See also
+
+```{seealso}
+{doc}`configuration` lists every setting in `thdocs.toml`.
+```
+
+### Custom title
+
+```{admonition} Pro tip
+:class: tip
+
+The title of this admonition is set by hand.
+```
+
+### Collapsible
+
+```{admonition} Advanced configuration
+:class: note
+:collapsible: closed
+
+This admonition is hidden until the reader expands it.
+```
+
 ## Keyboard Input
 
 This section demonstrates {index}`Keyboard Input`.
@@ -175,7 +204,7 @@ This page demonstrates:
 - ✅ Blockquotes
 - ✅ Fenced code blocks with syntax highlighting
 - ✅ Tables with headers
-- ✅ MyST admonitions (note, warning)
+- ✅ MyST admonitions (note, warning, tip, see also, custom title, collapsible)
 - ✅ HTML `<kbd>` elements
 - ✅ HTML `<details><summary>` blocks
 - ✅ Images with captions (via `<figure>`)

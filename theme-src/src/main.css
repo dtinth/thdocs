@@ -415,6 +415,65 @@ main.prose {
   color: #8b8685;
 }
 
+/* Admonitions (note, warning, tip, seealso, …) */
+.prose .admonition {
+  --thdocs-admonition-color: #8b8685;
+  margin: 1.25rem 0;
+  padding: 0.75rem 1rem;
+  background: #2c2b2a;
+  border: 1px solid #555453;
+  border-left: 4px solid var(--thdocs-admonition-color);
+  border-radius: 4px;
+  box-shadow: 2px 2px 0 #00000040;
+}
+
+.prose .admonition.note,
+.prose .admonition.hint {
+  --thdocs-admonition-color: #bbeeff;
+}
+
+.prose .admonition.tip,
+.prose .admonition.seealso {
+  --thdocs-admonition-color: #d7fc70;
+}
+
+.prose .admonition.important,
+.prose .admonition.attention,
+.prose .admonition.caution,
+.prose .admonition.warning {
+  --thdocs-admonition-color: #ffffbb;
+}
+
+.prose .admonition.danger,
+.prose .admonition.error {
+  --thdocs-admonition-color: #ffaaaa;
+}
+
+.prose .admonition > .admonition-title {
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+  color: var(--thdocs-admonition-color);
+}
+
+.prose .admonition > :not(.admonition-title) {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose .admonition > :last-child {
+  margin-bottom: 0;
+}
+
+.prose details.admonition > summary.admonition-title {
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.prose details.admonition[open] > summary.admonition-title {
+  margin-bottom: 0.5rem;
+}
+
 .prose thead th {
   color: #8b8685;
 }
