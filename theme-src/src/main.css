@@ -415,10 +415,12 @@ main.prose {
   color: #8b8685;
 }
 
-/* Admonitions (note, warning, tip, seealso, …) */
+/* Admonitions (note, warning, tip, seealso, …)
+   Icons are Lucide (ISC license, lucide.dev), inlined as CSS masks so they
+   need no network and take the callout's color. */
 .prose .admonition {
   --thdocs-admonition-color: #8b8685;
-  --thdocs-admonition-icon: "■";
+  --thdocs-admonition-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z'/%3E%3Cpath d='M7 11h10'/%3E%3Cpath d='M7 15h6'/%3E%3Cpath d='M7 7h8'/%3E%3C/svg%3E");
   margin: 1rem 0;
   padding: 0.5rem 0.75rem;
   background: #2c2b2a;
@@ -431,35 +433,35 @@ main.prose {
 .prose .admonition.note,
 .prose .admonition.hint {
   --thdocs-admonition-color: #bbeeff;
-  --thdocs-admonition-icon: "※";
+  --thdocs-admonition-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E");
 }
 
 .prose .admonition.tip {
   --thdocs-admonition-color: #d7fc70;
-  --thdocs-admonition-icon: "◆";
+  --thdocs-admonition-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5'/%3E%3Cpath d='M9 18h6'/%3E%3Cpath d='M10 22h4'/%3E%3C/svg%3E");
 }
 
 .prose .admonition.seealso {
   --thdocs-admonition-color: #d7fc70;
-  --thdocs-admonition-icon: "→";
+  --thdocs-admonition-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E");
 }
 
 .prose .admonition.important,
 .prose .admonition.attention {
   --thdocs-admonition-color: #ffffbb;
-  --thdocs-admonition-icon: "！";
+  --thdocs-admonition-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' x2='12' y1='8' y2='12'/%3E%3Cline x1='12' x2='12.01' y1='16' y2='16'/%3E%3C/svg%3E");
 }
 
 .prose .admonition.caution,
 .prose .admonition.warning {
   --thdocs-admonition-color: #ffffbb;
-  --thdocs-admonition-icon: "▲";
+  --thdocs-admonition-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
 }
 
 .prose .admonition.danger,
 .prose .admonition.error {
   --thdocs-admonition-color: #ffaaaa;
-  --thdocs-admonition-icon: "✕";
+  --thdocs-admonition-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 9-6 6'/%3E%3Cpath d='M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z'/%3E%3Cpath d='m9 9 6 6'/%3E%3C/svg%3E");
 }
 
 .prose .admonition > .admonition-title {
@@ -469,10 +471,15 @@ main.prose {
 }
 
 .prose .admonition > .admonition-title::before {
-  content: var(--thdocs-admonition-icon);
+  content: "";
   display: inline-block;
-  width: 1.5em;
-  font-weight: 400;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.5em;
+  vertical-align: -0.15em;
+  background-color: currentColor;
+  -webkit-mask: var(--thdocs-admonition-icon) no-repeat center / contain;
+          mask: var(--thdocs-admonition-icon) no-repeat center / contain;
 }
 
 /* Indent the body under the title text, past the icon. */
