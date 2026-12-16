@@ -51,3 +51,6 @@ jobs:
     with:
       deploy: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
       preview: true
+      # Build the docs with this commit's thdocs, so a PR preview shows the
+      # PR's own theme instead of the theme in ghcr.io/dtinth/thdocs:latest.
+      thdocs-ref: ${{ github.sha }}
