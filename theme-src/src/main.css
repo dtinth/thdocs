@@ -385,14 +385,69 @@ main.prose {
   text-shadow: 2px 2px #00000040;
 }
 
+/* h2: a framed band with faint diagonal stripes and the same hard shadow as
+   callouts and figures on dt.in.th. h3: a soft pill.
+   Both reach out to the left by their own padding (a fixed 0.625rem), so the
+   heading text starts on the same line as the body text. 0.625rem stays inside
+   the 1rem page padding on phones. */
 .prose h2 {
+  position: relative;
   color: #d7fc70;
-  text-shadow: 2px 2px #d7fc7026;
+  font-size: 1.4rem;
+  margin-top: 2.75rem;
+  margin-left: -0.625rem;
+  margin-right: -0.625rem;
+  padding: 0.35em calc(0.625rem - 1px);
+  border: 1px solid #d7fc7040;
+  border-radius: 2px;
+  background: repeating-linear-gradient(-45deg, #d7fc7012 0 6px, transparent 6px 12px);
+  box-shadow: 2px 2px #00000040;
+  text-shadow: none;
 }
 
 .prose h3 {
+  position: relative;
+  display: table;
   color: #febfea;
-  text-shadow: 2px 2px #00000040;
+  font-size: 1.1rem;
+  margin-top: 2rem;
+  margin-left: -0.625rem;
+  padding: 0.15em 0.625rem;
+  background: #febfea1f;
+  border-radius: 999px;
+  text-shadow: none;
+}
+
+/* On phones the band runs to both screen edges, with no side borders.
+   It reaches out by the page padding (1rem) and pads the text back in by the same. */
+@media (max-width: 768px) {
+  .prose h2 {
+    margin-left: -1rem;
+    margin-right: -1rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+    box-shadow: 0 2px #00000040;
+  }
+}
+
+/* The hidden ¶ link must not widen the band or the pill. */
+.prose h2 > a.headerlink,
+.prose h3 > a.headerlink {
+  position: absolute;
+}
+
+/* Tighter paragraph spacing. */
+.prose p {
+  margin-top: 0.75em;
+  margin-bottom: 0.75em;
+}
+
+.prose li p {
+  margin-top: 0.25em;
+  margin-bottom: 0.25em;
 }
 
 .prose h4 {
@@ -429,13 +484,7 @@ main.prose {
 .prose .admonition {
   --thdocs-admonition-color: #8b8685;
   --thdocs-admonition-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z'/%3E%3Cpath d='M7 11h10'/%3E%3Cpath d='M7 15h6'/%3E%3Cpath d='M7 7h8'/%3E%3C/svg%3E");
-  margin: 1rem 0;
-  padding: 0.5rem 0.75rem;
-  background: #2c2b2a;
-  border: 1px solid #555453;
-  border-left: 4px solid var(--thdocs-admonition-color);
-  border-radius: 4px;
-  box-shadow: 2px 2px 0 #00000040;
+  margin: 1.5rem 0;
 }
 
 .prose .admonition.note,
@@ -490,9 +539,10 @@ main.prose {
           mask: var(--thdocs-admonition-icon) no-repeat center / contain;
 }
 
-/* Indent the body under the title text, past the icon. */
+/* No box: the icon, the colored title and the indented body carry the callout.
+   Indent the body under the title text, past the icon. */
 .prose .admonition > :not(.admonition-title) {
-  margin-top: 0.25rem;
+  margin-top: 0.2rem;
   margin-bottom: 0.25rem;
   margin-left: 1.5em;
 }
