@@ -34,7 +34,7 @@ if _cfg["site"].get("genindex"):
 myst_enable_extensions = ["colon_fence", "deflist"]
 myst_heading_anchors = 3
 master_doc = "index"
-exclude_patterns = ["_build"]
+exclude_patterns = ["_build", *_cfg["site"].get("exclude", [])]
 html_theme = "thdocs"
 pygments_style = "one-dark"
 

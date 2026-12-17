@@ -93,6 +93,28 @@ def test_init_scaffolds_a_buildable_project(tmp_path: Path, monkeypatch) -> None
     assert (tmp_path / "_build" / "html" / "index.html").exists()
 
 
+def test_exclude_leaves_matching_pages_out_of_the_build(
+    tmp_path: Path, monkeypatch
+) -> None:
+    _write_project(
+        tmp_path,
+        title="Site",
+        pages={"index.md": "# Hi\n", "guide.md": "# Guide\n"},
+        extra_toml='exclude = ["adr/**"]\n',
+    )
+    # extra_toml lands after [site], so the key belongs to [site].
+    adr_dir = tmp_path / "docs" / "adr"
+    adr_dir.mkdir()
+    (adr_dir / "index.md").write_text("# Decisions\n", encoding="utf-8")
+
+    monkeypatch.chdir(tmp_path)
+    assert main(["build"]) == 0
+
+    html = tmp_path / "_build" / "html"
+    assert (html / "guide.html").exists()
+    assert not (html / "adr").exists()
+
+
 def test_toctree_links_subpage(tmp_path: Path, monkeypatch) -> None:
     index_md = (
         "# Welcome\n"
