@@ -132,7 +132,7 @@ Use the inline `{index}` role to mark key concepts **at the point where they app
 
 Only index **nouns, commands, features, and domain concepts**. Do not index structural headings like "Summary" or "See Also".
 
-```markdown
+````markdown
 ## Installation
 
 Install thdocs with {index}`uv`:
@@ -144,7 +144,7 @@ uv tool install thdocs
 ## Configuration
 
 Edit {index}`thdocs.toml` to set the site title.
-```
+````
 
 ## Cross-References
 
