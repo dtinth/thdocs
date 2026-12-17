@@ -65,6 +65,19 @@ Then open `http://127.0.0.1:8888/` in your browser. The page reloads automatical
 
 **Note:** The Search tab shows "disabled in dev mode" since Pagefind only runs on full builds.
 
+## thdocs style-guide
+
+```{index} thdocs style-guide
+```
+
+Prints the {doc}`style-guide` as Markdown. It covers page structure, where to put `{toctree}` directives, cross-references and index entries.
+
+```bash
+thdocs style-guide
+```
+
+If you use a coding agent to write docs, have it run this command first.
+
 ## Configuration
 
 ```{index} thdocs.toml

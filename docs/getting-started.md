@@ -72,6 +72,8 @@ subpage-2
 ```
 ````
 
+Where you put each `{toctree}` decides how the sidebar and the PDF look. See {ref}`structure-and-navigation` before you add sections.
+
 See [CLI Reference](cli.md) for build and dev commands.
 
 ## Next Steps

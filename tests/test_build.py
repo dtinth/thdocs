@@ -559,7 +559,7 @@ def test_bundled_docs_project_builds(monkeypatch) -> None:
     index_content = index_html.read_text(encoding="utf-8")
     assert "Getting Started" in index_content, "Landing page must mention 'Getting Started'"
     assert "Kitchen Sink" in index_content, "Landing page must mention 'Kitchen Sink'"
-    assert "Internals" in index_content, "Landing page must mention 'Internals'"
+    assert "Architecture Decision Records" in index_content, "Landing page must mention 'Architecture Decision Records'"
 
     kitchen_sink_html = repo_root / "_build" / "html" / "kitchen-sink.html"
     assert kitchen_sink_html.exists(), f"kitchen-sink.html not found at {kitchen_sink_html}"
