@@ -2,6 +2,8 @@
 
 This section documents key architectural decisions in thdocs.
 
+Architecture Decision Records (ADRs) capture the rationale behind significant design choices. Each ADR documents the context, decision, and consequences.
+
 ```{toctree}
 :maxdepth: 1
 
@@ -11,5 +13,3 @@ This section documents key architectural decisions in thdocs.
 0004-lit-tree-with-json-data
 0005-built-in-search
 ```
-
-Architecture Decision Records (ADRs) capture the rationale behind significant design choices. Each ADR documents the context, decision, and consequences.
