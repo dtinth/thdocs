@@ -70,7 +70,7 @@ Then open `http://127.0.0.1:8888/` in your browser. The page reloads automatical
 ```{index} thdocs style-guide
 ```
 
-Prints the {doc}`style-guide` as Markdown. It covers page structure, where to put `{toctree}` directives, cross-references and index entries.
+Prints the {doc}`style-guide` as Markdown. It covers page types, sentences and layout, then page structure, where to put `{toctree}` directives, cross-references and index entries.
 
 ```bash
 thdocs style-guide
