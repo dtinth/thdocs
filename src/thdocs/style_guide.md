@@ -1,4 +1,4 @@
-# Style Guide
+# Style guide
 
 This guide defines how to write documentation for thdocs projects: what to write, and how to mark it up. It is written for human authors and coding agents.
 
@@ -8,7 +8,7 @@ This guide defines how to write documentation for thdocs projects: what to write
 - **Self-contained pages.** Any page might be the entry point (via search or index). It should make sense in isolation.
 - **Flat hierarchy.** Use `{toctree}` to group pages by topic. Prefer two levels of depth; nest deeper only when it truly helps. See {ref}`structure-and-navigation`.
 
-## Page Types
+## Page types
 
 Before you write, decide which type the page is. The type decides the title, the shape and what to leave out. The four types come from [Diátaxis](https://diataxis.fr/).
 
@@ -26,7 +26,7 @@ Before you write, decide which type the page is. The type decides the title, the
 - **Decision records** (ADRs) are dated explanations. Do not rewrite old ones.
 - **A reference page must match the thing it describes.** When the code changes, the reference changes in the same commit.
 
-## The First Paragraph
+## The first paragraph
 
 Readers arrive from search, the index or a link. The first paragraph is often all they read, and it is what search results show.
 
@@ -73,7 +73,7 @@ Write simple English, in the spirit of [ASD-STE100](https://en.wikipedia.org/wik
     - UI labels → **bold**, spelled exactly as on the screen.
     - No em dashes in prose. Write two sentences instead.
 
-## Layout for Scanning
+## Layout for scanning
 
 Readers look before they read. They scan the left edge and the first words of each line. Lay out the page for that.
 
@@ -130,30 +130,35 @@ Rules for the marks:
 - **Document what exists today.** No "coming soon".
 - **Use callouts rarely,** one per screen at most. Use `{warning}` only for loss of data, money or security. A small aside goes on a ※ line.
 
-## Page Structure
+## Page structure
 
 Every page starts with an `h1` title. Use `h2` for sections and `h3` for subsections. Do not go deeper than `h3`. A short page may have no `h2` at all if the content is focused enough.
 
+Write titles and headings in sentence case. Capitalize only the first word and proper names, such as product names.
+
+- "Before you start", not "Before You Start".
+- "Using vxbeamer" keeps the product name as the project writes it.
+
 ```markdown
-# Page Title
+# Page title
 
 Introductory paragraph that stands on its own.
 
-## A Section
+## A section
 
 Content here.
 
-### A Subsection
+### A subsection
 
 More content.
 ```
 
 (structure-and-navigation)=
-## Structure and Navigation
+## Structure and navigation
 
 `{toctree}` directives build the page tree. Where you put them decides how the sidebar, the PDF and the previous / next links look. Follow these rules so all three show the same tree.
 
-### How the Tree Works
+### How the tree works
 
 1. **Every file is a page.** The first heading is the page title.
 2. **A toctree links a parent page to its child pages.** Each page has one parent. All the links together make one tree, with `index.md` at the root.
@@ -163,7 +168,7 @@ More content.
     - **Printed toctree:** `:maxdepth:` counts page titles and headings the same. Child pages that sit under a heading can be cut off.
     - ※ The thdocs Contents tab follows toctrees only, so it does not show this problem. Check the PDF.
 
-### Recommended Layout
+### Recommended layout
 
 Use section pages to group pages, and put each toctree before the first `##` heading of its page.
 
@@ -212,7 +217,7 @@ transcripts
 - [Web app settings](web-app-settings.md) explains each setting.
 - [Transcripts](transcripts.md) shows where your text goes.
 
-## Before You Start
+## Before you start
 
 You need a running server. See {doc}`../run/index`.
 ````
@@ -223,9 +228,9 @@ You need a running server. See {doc}`../run/index`.
 - **PDF:** chapters numbered like a book. 1 About, 2 Using vxbeamer, 2.1 Web app settings, …
 - **Previous / next:** the same order as the PDF.
 
-※ In the PDF, the `##` headings of a section page come after its child pages. In the example, "Before You Start" prints after "Transcripts". Keep section pages short. Move long content to a child page.
+※ In the PDF, the `##` headings of a section page come after its child pages. In the example, "Before you start" prints after "Transcripts". Keep section pages short. Move long content to a child page.
 
-### Group with Section Pages or Captions, Not Both
+### Group with section pages or captions, not both
 
 A `:caption:` adds a group label to the sidebar. A section page is a group too. If you use both, the group shows two times: **Use** → **Using vxbeamer** → pages.
 
@@ -233,7 +238,7 @@ A `:caption:` adds a group label to the sidebar. A section page is a group too. 
 - **Captions:** the PDF does not show them. The first caption replaces the "Contents" title of the PDF.
 - A small site with only a few pages can use captions with no section pages. Do not mix the two.
 
-### Small Habits
+### Small habits
 
 - **One toctree for each page.** If a page is in two toctrees, Sphinx picks one parent. The other entry is only a link.
 - **Pages left out on purpose:** add `orphan: true` front matter. Every other page must be in a toctree. If it is not, the build shows the warning "document isn't included in any toctree".
@@ -243,16 +248,16 @@ A `:caption:` adds a group label to the sidebar. A section page is a group too. 
     orphan: true
     ---
 
-    # Release Checklist
+    # Release checklist
     ```
 
 - **Printed toctrees:** keep `:maxdepth:` at `1` or `2`. Add `:titlesonly:` when only page titles should show, not their headings.
 
-## Index Entries
+## Index entries
 
 Use the inline `{index}` role to mark key concepts **at the point where they appear in the text**. The role anchors the index entry to that exact location, so the Index tab jumps the reader to the right paragraph.
 
-Only index **nouns, commands, features, and domain concepts**. Do not index structural headings like "Summary" or "See Also".
+Only index **nouns, commands, features, and domain concepts**. Do not index structural headings like "Summary" or "See also".
 
 ````markdown
 ## Installation
@@ -268,27 +273,32 @@ uv tool install thdocs
 Edit {index}`thdocs.toml` to set the site title.
 ````
 
-## Cross-References
+## Cross-references
 
-Prefer Markdown link syntax when you want custom link text:
+Pick the link form by its link text:
+
+- **The sentence needs its own link text** → a Markdown link to the `.md` file.
+- **The page title is the link text** → the `{doc}` role. The link text changes by itself when the title changes.
+
+A Markdown link, when the sentence needs its own words:
 
 ```markdown
 Please [configure](configuration.md) it before continuing.
 ```
 
-Use the `{doc}` role when you want the target page title to appear as the link text:
+The `{doc}` role, when the page title is the link text:
 
 ```markdown
 For more information, see {doc}`configuration`.
 ```
 
-### Linking to Headings
+### Linking to headings
 
 Before referencing a heading from another page, give it an explicit target with `(target)=`:
 
 ```markdown
 (installation-steps)=
-## Installation Steps
+## Installation steps
 
 1. Run the installer.
 ```
@@ -318,7 +328,7 @@ Reference glossary terms with `{term}`:
 The {term}`toctree` directive controls navigation.
 ```
 
-## Admonitions and Callouts
+## Admonitions and callouts
 
 Use `{note}` for extra context and `{warning}` for cautions:
 
@@ -332,7 +342,7 @@ This is a caution.
 ```
 ````
 
-### Custom Titles
+### Custom titles
 
 Use the `{admonition}` directive when you need a custom title:
 
@@ -343,7 +353,7 @@ You can customize the title of any admonition.
 ```
 ````
 
-### Collapsible Admonitions
+### Collapsible admonitions
 
 Add `:collapsible:` to let readers expand or collapse the block. Use `closed` to hide the content by default, or `open` to show it:
 
@@ -356,7 +366,7 @@ This section is hidden until the reader expands it. Use collapsible admonitions 
 ```
 ````
 
-## See Also
+## See also
 
 Use the `{seealso}` directive for all related reading sections:
 
@@ -367,7 +377,7 @@ Use the `{seealso}` directive for all related reading sections:
 ```
 ````
 
-## Definition Lists
+## Definition lists
 
 Use definition lists for options, parameters, or term explanations: any list of names, each with its meaning, such as the values of a setting. The `deflist` extension is enabled.
 
@@ -379,19 +389,20 @@ another-term
 : Another definition.
 ```
 
-## Anti-Patterns
+## Anti-patterns
 
 - Do not skip heading levels (e.g., `h1` directly to `h3`).
 - Do not write walls of text without structural breaks. Use headings, lists, and code blocks.
-- Do not use bare Markdown links to internal pages when `{doc}` or explicit anchors are more robust.
+- Do not write a Markdown link whose text only repeats the page title. Use `{doc}` instead.
+- Do not link to a heading on another page with a bare `#anchor`. Give the heading an explicit target and use `{ref}`.
 - Do not index every heading. The index is a curated keyword list, not a mechanical dump.
 
-## Before You Publish
+## Before you publish
 
 Check each page. Each "no" is a fix.
 
 1. Does the page have one type: tutorial, how-to, reference, explanation or landing page?
-2. Does the title start with the informative word?
+2. Does the title start with the informative word, in sentence case?
 3. Does the first paragraph say what the reader gets, in under 50 words?
 4. Does the page make sense to a reader who lands on it from search?
 5. Are steps 20 words or fewer, with one instruction each and the condition first?
