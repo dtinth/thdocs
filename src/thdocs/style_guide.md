@@ -275,13 +275,18 @@ Edit {index}`thdocs.toml` to set the site title.
 
 ## Cross-references
 
-Prefer Markdown link syntax when you want custom link text:
+Pick the link form by its link text:
+
+- **The sentence needs its own link text** → a Markdown link to the `.md` file.
+- **The page title is the link text** → the `{doc}` role. The link text changes by itself when the title changes.
+
+A Markdown link, when the sentence needs its own words:
 
 ```markdown
 Please [configure](configuration.md) it before continuing.
 ```
 
-Use the `{doc}` role when you want the target page title to appear as the link text:
+The `{doc}` role, when the page title is the link text:
 
 ```markdown
 For more information, see {doc}`configuration`.
@@ -388,7 +393,8 @@ another-term
 
 - Do not skip heading levels (e.g., `h1` directly to `h3`).
 - Do not write walls of text without structural breaks. Use headings, lists, and code blocks.
-- Do not use bare Markdown links to internal pages when `{doc}` or explicit anchors are more robust.
+- Do not write a Markdown link whose text only repeats the page title. Use `{doc}` instead.
+- Do not link to a heading on another page with a bare `#anchor`. Give the heading an explicit target and use `{ref}`.
 - Do not index every heading. The index is a curated keyword list, not a mechanical dump.
 
 ## Before you publish
